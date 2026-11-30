@@ -1317,21 +1317,23 @@ function updateEstimateAction(){
 function renderTaxEstimate(snapshot,estimate){
  const results=document.getElementById("results");
  const number=new Intl.NumberFormat("el-GR");
+ const zero=estimate.min===0 && estimate.max===0;
  const registration=snapshot.requestBody.firstRegistration.split("-").reverse().join("/");
  const identity=snapshot.requestBody.inputMode==="manual"
    ? "Χειροκίνητη εισαγωγή" : [snapshot.selection.brand,snapshot.selection.model,snapshot.selection.edition].filter(Boolean).join(" · ");
  results.innerHTML=`<section class="tax-estimate-card">
-   <h3>Εκτίμηση συνολικού τέλους ταξινόμησης</h3>
+   <h3>${zero?"Συνολικό τέλος ταξινόμησης":"Εκτίμηση συνολικού τέλους ταξινόμησης"}</h3>
    <p class="tax-estimate-vehicle"></p>
    <div class="tax-estimate-actions">
-     <strong>${number.format(estimate.min)}–${number.format(estimate.max)} €</strong>
-     <button type="button" id="taxEstimateAction"></button>
+     <strong>${zero?"0":`${number.format(estimate.min)}–${number.format(estimate.max)}`} €</strong>
+     ${zero?"":'<button type="button" id="taxEstimateAction"></button>'}
    </div>
-   <p>Το ακριβές ποσό και η ανάλυση ξεκλειδώνουν με 1 token.</p>
+   ${zero?"":'<p>Το ακριβές ποσό και η ανάλυση ξεκλειδώνουν με 1 token.</p>'}
    <p class="tax-estimate-status" role="status" hidden></p>
  </section>`;
  results.querySelector(".tax-estimate-vehicle").textContent=
    `${identity} · ${registration} · ${number.format(snapshot.requestBody.mileage)} km`;
+ if(zero){revealCalculatedVehicleResult();return;}
  const action=document.getElementById("taxEstimateAction");
  action.dataset.userId=snapshot.userId;
  action.addEventListener("click",async()=>{
@@ -1363,12 +1365,13 @@ async function submitCalculation(snapshot,previewRevisionAtStart,unlock=false){
    if(!response.ok)throw Error(payload.error||"calculation_failed");
    if(payload.estimate){
      const {min,max}=payload.estimate;
-     if(!Number.isFinite(min)||!Number.isFinite(max)||min<0||max<=min)throw Error("calculation_failed");
+     const zero=min===0 && max===0;
+     if(!zero && (!Number.isFinite(min)||!Number.isFinite(max)||min<0||max<=min))throw Error("calculation_failed");
      if(!cartelonioProfile)cartelonioProfile={};
      cartelonioProfile.token_balance=Number(payload.remainingTokens);
      renderAccountState();
      setRegistrationTaxMiniResult(null);
-     savePendingEstimate({snapshot,estimate:{min,max}});
+     savePendingEstimate(zero?null:{snapshot,estimate:{min,max}});
      renderTaxEstimate(snapshot,{min,max});
      return;
    }
