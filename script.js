@@ -503,6 +503,15 @@ function setRegistrationTaxMiniResult(value) {
   });
 }
 
+function catalogVehicleImagePath(brand, model, editionIndex) {
+  const modelData = brand ? currentDataset?.models?.[model] : null;
+  const edition = editionIndex !== "" ? modelData?.editions?.[Number(editionIndex)] : null;
+  const image = String(edition?.image || modelData?.image || "").trim();
+  if (!image) return "";
+  return image.startsWith("/") || image.startsWith("./") || image.startsWith("../") || image.includes("/")
+    ? image : `images/cars/${slugifyBrand(brand)}/${image}`;
+}
+
 async function updateCarImage() {
   const brand    = document.getElementById("brandSelect").value;
   const model    = document.getElementById("modelSelect").value;
@@ -520,21 +529,7 @@ async function updateCarImage() {
     ? modelObj.editions[edIndex]
     : null;
 
-  let resolvedImage = "";
-
-  if (edition && edition.image) {
-    const imageValue = String(edition.image).trim();
-    const isExplicitPath = /^(https?:)?\/\//i.test(imageValue) ||
-      imageValue.startsWith("/") || imageValue.startsWith("./") ||
-      imageValue.startsWith("../") || imageValue.includes("/");
-    resolvedImage = isExplicitPath ? imageValue : `images/cars/${slugifyBrand(brand)}/${imageValue}`;
-  } else if (modelObj && modelObj.image) {
-    const imageValue = String(modelObj.image).trim();
-    const isExplicitPath = /^(https?:)?\/\//i.test(imageValue) ||
-      imageValue.startsWith("/") || imageValue.startsWith("./") ||
-      imageValue.startsWith("../") || imageValue.includes("/");
-    resolvedImage = isExplicitPath ? imageValue : `images/cars/${slugifyBrand(brand)}/${imageValue}`;
-  }
+  const resolvedImage = catalogVehicleImagePath(brand, model, verValue);
 
   if (resolvedImage) {
     carImage.onload = () => {
@@ -1292,6 +1287,7 @@ async function calculate(){
  }
  if(button.disabled)return;
  const snapshot={requestId,requestBody,selection,userId:cartelonioSession.user.id,
+   catalogImagePath:isManual?"":catalogVehicleImagePath(selection.brand,selection.model,selection.edition_index),
    imageSrc:document.getElementById("carImage")?.getAttribute("src")||""};
  await submitCalculation(snapshot,previewRevisionAtStart);
 }
@@ -1318,12 +1314,25 @@ function renderTaxEstimate(snapshot,estimate){
  const results=document.getElementById("results");
  const number=new Intl.NumberFormat("el-GR");
  const zero=estimate.min===0 && estimate.max===0;
- const registration=snapshot.requestBody.firstRegistration.split("-").reverse().join("/");
- const identity=snapshot.requestBody.inputMode==="manual"
-   ? "Χειροκίνητη εισαγωγή" : [snapshot.selection.brand,snapshot.selection.model,snapshot.selection.edition].filter(Boolean).join(" · ");
- results.innerHTML=`<section class="tax-estimate-card">
-   <h3>${zero?"Συνολικό τέλος ταξινόμησης":"Εκτίμηση συνολικού τέλους ταξινόμησης"}</h3>
-   <p class="tax-estimate-vehicle"></p>
+ const {requestBody,selection}=snapshot;
+ const registration=requestBody.firstRegistration.split("-").reverse().join("/");
+ const manual=requestBody.inputMode==="manual";
+ const model=manual?"Χειροκίνητη εισαγωγή":[selection.brand,selection.model].filter(Boolean).join(" ");
+ const edition=manual?"":cleanEditionDisplayName(selection.edition,selection.brand,selection.model);
+ const mileage=`${number.format(requestBody.mileage)} km`;
+ const title=zero?"Συνολικό τέλος ταξινόμησης":"Εκτίμηση συνολικού τέλους ταξινόμησης";
+ results.innerHTML=`<section class="tax-estimate-card${zero?"":" tax-estimate-range"}">
+   ${zero?`<h3>${title}</h3><p class="tax-estimate-vehicle"></p>`:`
+     <header class="tax-estimate-identity">
+       <h3></h3>
+       <p class="tax-estimate-edition" hidden></p>
+     </header>
+     <dl class="tax-estimate-specs">
+       <div><dt>Πρώτη άδεια</dt><dd></dd></div>
+       <div><dt>Χιλιόμετρα</dt><dd></dd></div>
+       <div><dt>Τύπος κίνησης</dt><dd></dd></div>
+     </dl>
+     <h4>${title}</h4>`}
    <div class="tax-estimate-actions">
      <strong>${zero?"0":`${number.format(estimate.min)}–${number.format(estimate.max)}`} €</strong>
      ${zero?"":'<button type="button" id="taxEstimateAction"></button>'}
@@ -1331,9 +1340,37 @@ function renderTaxEstimate(snapshot,estimate){
    ${zero?"":'<p>Το ακριβές ποσό και η ανάλυση ξεκλειδώνουν με 1 token.</p>'}
    <p class="tax-estimate-status" role="status" hidden></p>
  </section>`;
- results.querySelector(".tax-estimate-vehicle").textContent=
-   `${identity} · ${registration} · ${number.format(snapshot.requestBody.mileage)} km`;
- if(zero){revealCalculatedVehicleResult();return;}
+ if(zero){
+   results.querySelector(".tax-estimate-vehicle").textContent=
+     [manual?model:selection.brand,manual?"":selection.model,manual?"":selection.edition,registration,mileage].filter(Boolean).join(" · ");
+   revealCalculatedVehicleResult();
+   return;
+ }
+ const card=results.querySelector(".tax-estimate-range");
+ card.querySelector("h3").textContent=model;
+ const editionLabel=card.querySelector(".tax-estimate-edition");
+ editionLabel.textContent=edition;
+ editionLabel.hidden=!edition;
+ const powertrain=requestBody.technicalInputs.powertrain;
+ const powertrainLabel=[...document.getElementById("powertrain").options]
+   .find(option=>option.value===powertrain)?.textContent.trim()||powertrain||"—";
+ const specs=card.querySelectorAll(".tax-estimate-specs dd");
+ specs[0].textContent=registration;
+ specs[1].textContent=mileage;
+ specs[2].textContent=powertrainLabel;
+ const imagePath=manual?"":snapshot.catalogImagePath
+   ?? catalogVehicleImagePath(selection.brand,selection.model,selection.edition_index);
+ if(imagePath){
+   const image=document.createElement("img");
+   image.className="tax-estimate-image";
+   image.alt=[model,edition].filter(Boolean).join(" · ");
+   image.hidden=true;
+   image.decoding="async";
+   image.addEventListener("load",()=>{image.hidden=false;},{once:true});
+   image.addEventListener("error",()=>{image.remove();},{once:true});
+   card.prepend(image);
+   image.src=cartelonioPublicAssetUrl(imagePath);
+ }
  const action=document.getElementById("taxEstimateAction");
  action.dataset.userId=snapshot.userId;
  action.addEventListener("click",async()=>{

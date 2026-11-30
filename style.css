@@ -42,3 +42,63 @@
 .tax-estimate-actions button:hover { background: #345329; }
 .tax-estimate-actions button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .tax-estimate-actions button:disabled { opacity: .6; cursor: default; }
+
+.tax-estimate-range {
+  gap: 12px;
+}
+.tax-estimate-image {
+  display: block;
+  width: 100%;
+  height: clamp(160px, 39vw, 340px);
+  object-fit: contain;
+  border-radius: var(--radius-md);
+}
+.tax-estimate-image[hidden],
+#results .tax-estimate-range p[hidden] {
+  display: none;
+}
+.tax-estimate-identity h3 {
+  font-size: clamp(21px, 3.5vw, 30px);
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+#results .tax-estimate-range .tax-estimate-edition {
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.tax-estimate-specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 18px;
+  margin: 0;
+  padding: 2px 0 15px;
+  border-bottom: 1px solid var(--line);
+}
+.tax-estimate-specs dt {
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+.tax-estimate-specs dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.tax-estimate-range h4 {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+.tax-estimate-range .tax-estimate-actions {
+  margin-block: 0;
+}
+@media (max-width: 700px) {
+  .tax-estimate-range .tax-estimate-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tax-estimate-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tax-estimate-specs > :last-child {
+    grid-column: 1 / -1;
+  }
+}
