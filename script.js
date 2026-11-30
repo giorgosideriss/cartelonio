@@ -1206,12 +1206,12 @@ function initResultBreakdownTabs(root=document.getElementById("results")){
   }));
 }
 
-function openTokenPurchaseOptions() {
+function openTokenPurchaseOptions(message = "Δεν μπορείς να κάνεις νέο υπολογισμό χωρίς tokens. Επίλεξε πακέτο για να συνεχίσεις.") {
   openTokensMenu();
   const panel = authElement("tokensPurchasePanel");
   if (panel) panel.hidden = false;
   authElement("tokensPurchaseToggle")?.setAttribute("aria-expanded", "true");
-  setTokenPurchaseNotice("Δεν μπορείς να κάνεις νέο υπολογισμό χωρίς tokens. Επίλεξε πακέτο για να συνεχίσεις.", "error");
+  setTokenPurchaseNotice(message);
   panel?.scrollIntoView?.({block:"nearest", behavior:"smooth"});
   authElement("tokenCheckoutButton")?.focus({preventScroll:true});
 }
@@ -1220,7 +1220,7 @@ function showTokensRequired() {
   showCalculationError("Δεν μπορείς να κάνεις υπολογισμό χωρίς διαθέσιμα tokens. Αγόρασε ένα πακέτο ή κέρδισε υπολογισμούς προσκαλώντας φίλους.");
   const action=document.createElement("button");
   action.type="button";action.className="calculation-buy-tokens";action.textContent="Αγορά tokens";
-  action.addEventListener("click",openTokenPurchaseOptions);
+  action.addEventListener("click",()=>openTokenPurchaseOptions());
   document.getElementById("results")?.querySelector(".calculation-error-message > div")?.append(action);
   const referralAction=document.createElement("button");
   referralAction.type="button";referralAction.className="calculation-referral-action";
@@ -1244,13 +1244,6 @@ async function calculate(){
  const previewRevisionAtStart = vehiclePreviewRevision;
  clearCalculationWarnings();
  await cartelonioAuthReady;
- // Only an authenticated, freshly read balance can stop the request early.
- if(cartelonioSession?.user && cartelonioDb && cartelonioProfile && Number(cartelonioProfile.token_balance)<=0){
-   try {
-     const {data,error}=await cartelonioDb.from("profiles").select("token_balance").eq("user_id",cartelonioSession.user.id).single();
-     if(!error && data && Number(data.token_balance)<=0){showTokensRequired();return;}
-   } catch (_) { /* Let the calculation endpoint decide if the balance cannot be refreshed. */ }
- }
  const stage=document.querySelector('.vehicle-configurator-v2');
  if(stage?.dataset.inputMode==='listing'){showCalculationError('Διάβασε την αγγελία και επίλεξε έκδοση πριν από τον υπολογισμό.',[]);return;}
  const inputMode=stage?.dataset.inputMode==='manual'?'manual':'catalog';
@@ -1297,45 +1290,126 @@ async function calculate(){
    if(!source){showCalculationError("Η επιλεγμένη έκδοση οχήματος δεν βρέθηκε στα επαληθευμένα δεδομένα.",[]);return;}
    requestBody.vehicle={brandSlug:source.slug,year:selection.year,model:selection.model,editionId:selection.edition_index,variantId:selection.variant_index,extraIds:selection.extras_indices};
  }
+ if(button.disabled)return;
+ const snapshot={requestId,requestBody,selection,userId:cartelonioSession.user.id,
+   imageSrc:document.getElementById("carImage")?.getAttribute("src")||""};
+ await submitCalculation(snapshot,previewRevisionAtStart);
+}
+
+const pendingEstimateKey="cartelonio:pending-tax-estimate:v1";
+
+function savePendingEstimate(value){
+ try {
+   if(value) sessionStorage.setItem(pendingEstimateKey,JSON.stringify(value));
+   else sessionStorage.removeItem(pendingEstimateKey);
+ }catch(_){ /* The estimate remains usable in the current page. */ }
+}
+
+function updateEstimateAction(){
+ const action=document.getElementById("taxEstimateAction");
+ if(!action)return;
+ const sameAccount=action.dataset.userId===cartelonioSession?.user?.id;
+ action.disabled=!sameAccount;
+ action.textContent=Number(cartelonioProfile?.token_balance)>0
+   ? "Ξεκλείδωμα με 1 token" : "Αγορά tokens";
+}
+
+function renderTaxEstimate(snapshot,estimate){
+ const results=document.getElementById("results");
+ const number=new Intl.NumberFormat("el-GR");
+ const registration=snapshot.requestBody.firstRegistration.split("-").reverse().join("/");
+ const identity=snapshot.requestBody.inputMode==="manual"
+   ? "Χειροκίνητη εισαγωγή" : [snapshot.selection.brand,snapshot.selection.model,snapshot.selection.edition].filter(Boolean).join(" · ");
+ results.innerHTML=`<section class="tax-estimate-card">
+   <h3>Εκτίμηση συνολικού τέλους ταξινόμησης</h3>
+   <p class="tax-estimate-vehicle"></p>
+   <div class="tax-estimate-actions">
+     <strong>${number.format(estimate.min)}–${number.format(estimate.max)} €</strong>
+     <button type="button" id="taxEstimateAction"></button>
+   </div>
+   <p>Το ακριβές ποσό και η ανάλυση ξεκλειδώνουν με 1 token.</p>
+   <p class="tax-estimate-status" role="status" hidden></p>
+ </section>`;
+ results.querySelector(".tax-estimate-vehicle").textContent=
+   `${identity} · ${registration} · ${number.format(snapshot.requestBody.mileage)} km`;
+ const action=document.getElementById("taxEstimateAction");
+ action.dataset.userId=snapshot.userId;
+ action.addEventListener("click",async()=>{
+   if(snapshot.userId!==cartelonioSession?.user?.id || action.disabled)return;
+   if(Number(cartelonioProfile?.token_balance)>0){
+     action.disabled=true;
+     try{await submitCalculation(snapshot,vehiclePreviewRevision,true);}
+     finally{updateEstimateAction();}
+   }else{
+     openTokenPurchaseOptions("Επίλεξε πακέτο για να ξεκλειδώσεις το ακριβές ποσό.");
+   }
+ });
+ updateEstimateAction();
+ revealCalculatedVehicleResult();
+}
+
+async function submitCalculation(snapshot,previewRevisionAtStart,unlock=false){
+ const {requestId,requestBody,selection,userId}=snapshot;
+ const {inputMode,firstRegistration,importDate,mileage:mileageRaw}=requestBody;
+ const isManual=inputMode==="manual";
+ const manualLtpfEl=document.getElementById("manualLtpf");
+ const button=document.getElementById("calcBtn");
+ if(button.disabled || userId!==cartelonioSession?.user?.id)return;
  button.disabled=true;
  try{
    const response=await fetch(`${CARTELONIO_API_BASE}/calculate`,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${cartelonioSession.access_token}`,"Idempotency-Key":requestId},body:JSON.stringify(requestBody)});
    const payload=await response.json();
+   if(userId!==cartelonioSession?.user?.id)return;
    if(!response.ok)throw Error(payload.error||"calculation_failed");
+   if(payload.estimate){
+     const {min,max}=payload.estimate;
+     if(!Number.isFinite(min)||!Number.isFinite(max)||min<0||max<=min)throw Error("calculation_failed");
+     if(!cartelonioProfile)cartelonioProfile={};
+     cartelonioProfile.token_balance=Number(payload.remainingTokens);
+     renderAccountState();
+     setRegistrationTaxMiniResult(null);
+     savePendingEstimate({snapshot,estimate:{min,max}});
+     renderTaxEstimate(snapshot,{min,max});
+     return;
+   }
    const r=payload.result,v=payload.vehicle;
    if(!cartelonioProfile)cartelonioProfile={};
    cartelonioProfile.token_balance=Number(payload.remainingTokens);renderAccountState();
-   document.getElementById("price").value=formatGreekNumber(v.ltpf,0,2);formatPriceField();
-   window.CartelonioPriceSource.preview(isManual?null:v);
-   // Catalogue mode may safely refresh the form from server-verified vehicle data.
-   // In manual mode, never overwrite the user's technical selections after Calculate.
-   if(!isManual){
-     document.getElementById("category").value=v.body_type;
-     document.getElementById("co2").value=v.co2;
-     document.getElementById("euroClass").value=v.euro_class;
-     document.getElementById("powertrain").value=v.powertrain;
+   const formMatches=previewRevisionAtStart===vehiclePreviewRevision
+     && (!unlock || sameEstimateVehicle(snapshot));
+   if(formMatches){
+     document.getElementById("price").value=formatGreekNumber(v.ltpf,0,2);formatPriceField();
+     window.CartelonioPriceSource.preview(isManual?null:v);
+     // Catalogue mode may safely refresh the form from server-verified vehicle data.
+     // In manual mode, never overwrite the user's technical selections after Calculate.
+     if(!isManual){
+       document.getElementById("category").value=v.body_type;
+       document.getElementById("co2").value=v.co2;
+       document.getElementById("euroClass").value=v.euro_class;
+       document.getElementById("powertrain").value=v.powertrain;
+     }
+     if(isManual&&manualLtpfEl){manualLtpfEl.value=Number(v.ltpf).toLocaleString("el-GR",{style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2});}
+     setRegistrationTaxMiniResult(r.totalTax);
    }
-   if(isManual&&manualLtpfEl){manualLtpfEl.value=Number(v.ltpf).toLocaleString("el-GR",{style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2});}
-   if (previewRevisionAtStart === vehiclePreviewRevision) setRegistrationTaxMiniResult(r.totalTax);
    const pct=x=>`${(x*100).toFixed(1).replace(".0","")}%`,eur=x=>Number(x).toLocaleString("el-GR",{minimumFractionDigits:2,maximumFractionDigits:2});
    const ltpfLabel=isManual?"Δηλωμένη ΛΤΠΦ":window.CartelonioPriceSource.label(v,"Επαληθευμένη ΛΤΠΦ");
    let provenanceNote=isManual?"Η ΛΤΠΦ και τα τεχνικά στοιχεία δηλώθηκαν χειροκίνητα από τον χρήστη.":(v.input_provenance?.euroResolution?.isEstimate?"Η ΛΤΠΦ και τα extras προέρχονται από τον κατάλογο. Η κατηγορία Euro βασίζεται σε εκτίμηση.":Object.values(v.input_provenance||{}).includes("user_provided")?"Η ΛΤΠΦ και τα extras προέρχονται από τον κατάλογο. Ορισμένα τεχνικά στοιχεία δηλώθηκαν από τον χρήστη.":"Στοιχεία οχήματος και ΛΤΠΦ από τον κατάλογο.");
    if(!isManual && window.CartelonioPriceSource.isReference(v)) provenanceNote=window.CartelonioPriceSource.note(v)+" "+provenanceNote;
    const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
    const dateEl=value=>{if(!value)return "—";const [y,m,d]=String(value).split("-");return d&&m&&y?`${d}/${m}/${y}`:esc(value);};
-   const technicalCategory=document.getElementById("category").selectedOptions?.[0]?.textContent?.trim()||document.getElementById("category").value||"—";
-   const technicalEuro=(document.getElementById("euroClass").selectedOptions?.[0]?.textContent?.trim()||document.getElementById("euroClass").value||"—")+(v.input_provenance?.euroResolution?.isEstimate?" (εκτίμηση)":"");
-   const technicalPowertrain=document.getElementById("powertrain").selectedOptions?.[0]?.textContent?.trim()||document.getElementById("powertrain").value||"—";
+   const technicalLabel=(id,value)=>[...document.getElementById(id).options].find(option=>option.value===String(value))?.textContent.trim()||value||"—";
+   const technicalCategory=technicalLabel("category",v.body_type);
+   const technicalEuro=technicalLabel("euroClass",v.euro_class)+(v.input_provenance?.euroResolution?.isEstimate?" (εκτίμηση)":"");
+   const technicalPowertrain=technicalLabel("powertrain",v.powertrain);
    const co2Display=Number(v.co2).toLocaleString("el-GR");
    const mileageDisplay=Number(mileageRaw).toLocaleString("el-GR");
    const envFee=Number(r.environmentalFee||0);
    let vehicleResultCard="";
    if(!isManual){
-     const identity=getSelectedVehicleIdentity();
+     const identity={brand:v.brand||selection.brand,year:v.year||selection.year,model:v.model||selection.model,editionName:v.edition||selection.edition};
      const displayEdition=cleanEditionDisplayName(identity.editionName,identity.brand,identity.model);
      const logo=getBrandLogo(identity.brand)?cartelonioPublicAssetUrl(getBrandLogo(identity.brand)):"";
-     const image=document.getElementById("carImage");
-     const imageSrc=image?.src||"";
+     const imageSrc=snapshot.imageSrc;
      vehicleResultCard=`<article class="result-vehicle-card">
        <div class="result-vehicle-badge">Επιλογή από κατάλογο</div>
        <div class="result-vehicle-head">${logo?`<img class="result-vehicle-logo" data-brand-logo="${esc(identity.brand)}" src="${esc(logo)}" alt="">`:""}<div><strong>${esc(identity.brand)} ${esc(identity.model)}</strong><span>${esc(displayEdition||identity.editionName)}${identity.year?` · ${esc(identity.year)}`:""}</span></div></div>
@@ -1344,8 +1418,78 @@ async function calculate(){
    }
    document.getElementById("results").innerHTML=renderCalculationDashboard({r,v,isManual,vehicleResultCard,ltpfLabel,provenanceNote,firstRegistration,importDate,mileageRaw,technicalCategory,technicalEuro,technicalPowertrain,co2Display,mileageDisplay,envFee,eur,pct,esc,dateEl,calculationBreakdown:payload.calculationBreakdown});
    initResultBreakdownTabs();
+   savePendingEstimate(null);
    revealCalculatedVehicleResult();
- }catch(error){if(error.message==="insufficient_tokens"){showTokensRequired();}else{const [message,fields]=calculationErrorDetails(error.message);showCalculationError(message,fields);}await loadCartelonioProfile().catch(()=>{});}finally{button.disabled=false;}
+ }catch(error){
+   const [message,fields]=calculationErrorDetails(error.message);
+   const notice=unlock&&document.querySelector(".tax-estimate-status");
+   if(notice){notice.textContent=message;notice.hidden=false;}
+   else if(error.message==="insufficient_tokens")showTokensRequired();
+   else showCalculationError(message,fields);
+   await loadCartelonioProfile().catch(()=>{});
+ }finally{button.disabled=false;}
+}
+
+function sameEstimateVehicle({requestBody:body,selection}){
+ const get=id=>document.getElementById(id)?.value;
+ const mode=document.querySelector(".vehicle-configurator-v2")?.dataset.inputMode;
+ if(mode!==body.inputMode || get("firstReg")!==body.firstRegistration
+   || get("importDate")!==body.importDate || Number(get("mileage"))!==body.mileage)return false;
+ const tech=body.technicalInputs;
+ if(Number(get("co2"))!==tech.co2 || get("euroClass")!==tech.euroClass
+   || get("powertrain")!==tech.powertrain || get("category")!==tech.category)return false;
+ if(mode==="manual")return parseLocalizedNumber(get("manualLtpf"))===body.manualLtpf;
+ const current=historySelection();
+ return ["brand","year","model","edition_index","variant_index"].every(key=>current[key]===selection[key])
+   && current.extras_indices.join(",")===selection.extras_indices.join(",");
+}
+
+async function restorePendingEstimate(){
+ await cartelonioAuthReady;
+ let saved;
+ try{saved=JSON.parse(sessionStorage.getItem(pendingEstimateKey));}catch(_){return false;}
+ const snapshot=saved?.snapshot;
+ if(!snapshot || snapshot.userId!==cartelonioSession?.user?.id || !saved.estimate)return false;
+ const {requestBody:body,selection}=snapshot;
+ const get=id=>document.getElementById(id);
+ document.querySelector(`.vehicle-input-mode[data-input-mode="${body.inputMode}"]`)?.click();
+ if(body.inputMode==="manual"){
+   get("manualLtpf").value=String(body.manualLtpf).replace(".",",");
+   get("firstRegManualDate").value=body.firstRegistration;
+ }else{
+   await catalogReady;
+   get("brandSelect").value=selection.brand;
+   setBrandUI(selection.brand);
+   populateYearSelect();
+   get("yearSelect").value=selection.year;
+   await loadDatasetForSelection();
+   get("modelSelect").value=selection.model;
+   populateVersions();
+   get("versionSelect").value=selection.edition_index;
+   populateColors();
+   get("colorSelect").value=selection.variant_index;
+   autoFillCarData();
+   selectedExtras=new Set(selection.extras_indices);
+   for(const checkbox of document.querySelectorAll(".extras-option input")){
+     checkbox.checked=selection.extras_indices.includes(Number(checkbox.value));
+   }
+   recalcPriceWithExtras();
+   const [year,month,day]=body.firstRegistration.split("-");
+   get("firstRegYear").value=year;
+   get("firstRegMonth").value=String(Number(month));
+   get("firstRegDay").value=String(Number(day));
+ }
+ const tech=body.technicalInputs;
+ for(const [id,value] of Object.entries({importDate:body.importDate,mileage:body.mileage,
+   co2:tech.co2,euroClass:tech.euroClass,powertrain:tech.powertrain,category:tech.category})){
+   get(id).value=String(value);
+ }
+ cartelonioCo2Override=tech.co2Override;
+ cartelonioEuroOverride=tech.euroOverride;
+ syncFirstRegistrationDate();
+ updateCarSummary();
+ renderTaxEstimate(snapshot,saved.estimate);
+ return true;
 }
 
 /* ========== ΠΡΩΤΗ ΑΔΕΙΑ (safe sync) ========== */
@@ -1942,6 +2086,7 @@ function renderAccountState() {
   const balance = Number(cartelonioProfile?.token_balance || 0);
   const isPermanent = Boolean(user && !user.is_anonymous);
   updateVoucherLoginNotice();
+  updateEstimateAction();
   const badge = authElement("tokenBadge");
   const badgeText = authElement("tokenBadgeText");
   if (badgeText) badgeText.textContent = `Tokens (${balance.toLocaleString("el-GR")})`;
@@ -2249,8 +2394,9 @@ async function handleTokenPaymentReturn() {
     thanks.hidden = !success;
     dialog.classList.toggle("is-success", success);
   }
-  proceed.onclick = () => {
+  proceed.onclick = async () => {
     dialog.close();
+    if(await restorePendingEstimate().catch(()=>false))return;
     document.getElementById("calcForm")?.scrollIntoView({behavior:"smooth",block:"start"});
   };
   dialog.addEventListener("close", () => {

@@ -4,3 +4,41 @@
 .tokens-referral-option{width:100%;margin-top:12px;text-align:left;cursor:pointer;font:inherit}
 .tokens-referral-option[hidden]{display:none!important}
 .tokens-referral-option:focus-visible{outline:3px solid #61946c;outline-offset:3px}
+
+.tax-estimate-card {
+  display: grid;
+  gap: 10px;
+  padding: clamp(18px, 4vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.tax-estimate-card h3 { margin: 0; font-size: 16px; }
+#results .tax-estimate-card p {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.tax-estimate-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-block: 4px;
+}
+.tax-estimate-actions strong { font-size: clamp(24px, 5vw, 38px); letter-spacing: -.035em; }
+.tax-estimate-actions button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #426733;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tax-estimate-actions button:hover { background: #345329; }
+.tax-estimate-actions button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.tax-estimate-actions button:disabled { opacity: .6; cursor: default; }
