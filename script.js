@@ -1310,66 +1310,74 @@ function updateEstimateAction(){
    ? "Ξεκλείδωμα με 1 token" : "Αγορά tokens";
 }
 
+const escapeResultHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+
+function renderResultVehicleCard(identity,imageSrc,{manual=false,details=""}={}){
+ const esc=escapeResultHtml;
+ const {brand,year,model,editionName}=identity;
+ const title=manual?"Χειροκίνητη εισαγωγή":[brand,model].filter(Boolean).join(" ");
+ const edition=manual?"":cleanEditionDisplayName(editionName,brand,model);
+ const subtitle=[edition,year].filter(Boolean).join(" · ");
+ const logo=manual?"":cartelonioPublicAssetUrl(getBrandLogo(brand));
+ return `<article class="result-vehicle-card">
+   <div class="result-vehicle-badge">${manual?"Χειροκίνητη εισαγωγή":"Επιλογή από κατάλογο"}</div>
+   ${manual?"":`<div class="result-vehicle-head">
+     ${logo?`<img class="result-vehicle-logo" data-brand-logo="${esc(brand)}" src="${esc(logo)}" alt="">`:""}
+     <div><strong>${esc(title)}</strong><span>${esc(subtitle)}</span></div>
+   </div>`}
+   ${imageSrc || !details?`<div class="result-vehicle-image-wrap">${imageSrc?`<img src="${esc(imageSrc)}" alt="${esc(title)}">`:""}</div>`:""}
+   ${details}
+ </article>`;
+}
+
 function renderTaxEstimate(snapshot,estimate){
  const results=document.getElementById("results");
  const number=new Intl.NumberFormat("el-GR");
- const zero=estimate.min===0 && estimate.max===0;
  const {requestBody,selection}=snapshot;
  const registration=requestBody.firstRegistration.split("-").reverse().join("/");
  const manual=requestBody.inputMode==="manual";
- const model=manual?"Χειροκίνητη εισαγωγή":[selection.brand,selection.model].filter(Boolean).join(" ");
- const edition=manual?"":cleanEditionDisplayName(selection.edition,selection.brand,selection.model);
  const mileage=`${number.format(requestBody.mileage)} km`;
- const title=zero?"Συνολικό τέλος ταξινόμησης":"Εκτίμηση συνολικού τέλους ταξινόμησης";
- results.innerHTML=`<section class="tax-estimate-card${zero?"":" tax-estimate-range"}">
-   ${zero?`<h3>${title}</h3><p class="tax-estimate-vehicle"></p>`:`
-     <header class="tax-estimate-identity">
-       <h3></h3>
-       <p class="tax-estimate-edition" hidden></p>
-     </header>
-     <dl class="tax-estimate-specs">
-       <div><dt>Πρώτη άδεια</dt><dd></dd></div>
-       <div><dt>Χιλιόμετρα</dt><dd></dd></div>
-       <div><dt>Τύπος κίνησης</dt><dd></dd></div>
-     </dl>
-     <h4>${title}</h4>`}
-   <div class="tax-estimate-actions">
-     <strong>${zero?"0":`${number.format(estimate.min)}–${number.format(estimate.max)}`} €</strong>
-     ${zero?"":'<button type="button" id="taxEstimateAction"></button>'}
-   </div>
-   ${zero?"":'<p>Το ακριβές ποσό και η ανάλυση ξεκλειδώνουν με 1 token.</p>'}
-   <p class="tax-estimate-status" role="status" hidden></p>
- </section>`;
- if(zero){
-   results.querySelector(".tax-estimate-vehicle").textContent=
-     [manual?model:selection.brand,manual?"":selection.model,manual?"":selection.edition,registration,mileage].filter(Boolean).join(" · ");
+ if(estimate.min===0 && estimate.max===0){
+   results.innerHTML=`<section class="tax-estimate-card">
+     <h3>Συνολικό τέλος ταξινόμησης</h3>
+     <p class="tax-estimate-vehicle"></p>
+     <div class="tax-estimate-actions"><strong>0 €</strong></div>
+   </section>`;
+   const identity=manual?["Χειροκίνητη εισαγωγή"]:[selection.brand,selection.model,selection.edition];
+   results.querySelector(".tax-estimate-vehicle").textContent=[...identity,registration,mileage].filter(Boolean).join(" · ");
    revealCalculatedVehicleResult();
    return;
  }
- const card=results.querySelector(".tax-estimate-range");
- card.querySelector("h3").textContent=model;
- const editionLabel=card.querySelector(".tax-estimate-edition");
- editionLabel.textContent=edition;
- editionLabel.hidden=!edition;
  const powertrain=requestBody.technicalInputs.powertrain;
  const powertrainLabel=[...document.getElementById("powertrain").options]
    .find(option=>option.value===powertrain)?.textContent.trim()||powertrain||"—";
- const specs=card.querySelectorAll(".tax-estimate-specs dd");
- specs[0].textContent=registration;
- specs[1].textContent=mileage;
- specs[2].textContent=powertrainLabel;
+ const esc=escapeResultHtml;
+ const details=`<dl class="tax-estimate-specs">
+   <div><dt>Πρώτη άδεια</dt><dd>${esc(registration)}</dd></div>
+   <div><dt>Χιλιόμετρα</dt><dd>${esc(mileage)}</dd></div>
+   <div><dt>Τύπος κίνησης</dt><dd>${esc(powertrainLabel)}</dd></div>
+ </dl>`;
  const imagePath=manual?"":snapshot.catalogImagePath
    ?? catalogVehicleImagePath(selection.brand,selection.model,selection.edition_index);
- if(imagePath){
-   const image=document.createElement("img");
-   image.className="tax-estimate-image";
-   image.alt=[model,edition].filter(Boolean).join(" · ");
-   image.hidden=true;
-   image.decoding="async";
-   image.addEventListener("load",()=>{image.hidden=false;},{once:true});
-   image.addEventListener("error",()=>{image.remove();},{once:true});
-   card.prepend(image);
-   image.src=cartelonioPublicAssetUrl(imagePath);
+ const imageSrc=cartelonioPublicAssetUrl(imagePath);
+ const vehicleCard=renderResultVehicleCard({...selection,editionName:selection.edition},imageSrc,{manual,details});
+ results.innerHTML=`<div class="result-dashboard tax-estimate-range">
+   ${vehicleCard}
+   <section class="result-total-card">
+     <span>Εκτίμηση συνολικού τέλους ταξινόμησης</span>
+     <div class="tax-estimate-actions">
+       <strong>${number.format(estimate.min)}–${number.format(estimate.max)} €</strong>
+       <button type="button" id="taxEstimateAction"></button>
+     </div>
+     <small>Το ακριβές ποσό και η ανάλυση ξεκλειδώνουν με 1 token.</small>
+     <p class="tax-estimate-status" role="status" hidden></p>
+   </section>
+ </div>`;
+ const image=results.querySelector(".result-vehicle-image-wrap img");
+ if(image){
+   const removeImage=()=>image.parentElement?.remove();
+   image.addEventListener("error",removeImage,{once:true});
+   if(image.complete && !image.naturalWidth)removeImage();
  }
  const action=document.getElementById("taxEstimateAction");
  action.dataset.userId=snapshot.userId;
@@ -1435,7 +1443,7 @@ async function submitCalculation(snapshot,previewRevisionAtStart,unlock=false){
    const ltpfLabel=isManual?"Δηλωμένη ΛΤΠΦ":window.CartelonioPriceSource.label(v,"Επαληθευμένη ΛΤΠΦ");
    let provenanceNote=isManual?"Η ΛΤΠΦ και τα τεχνικά στοιχεία δηλώθηκαν χειροκίνητα από τον χρήστη.":(v.input_provenance?.euroResolution?.isEstimate?"Η ΛΤΠΦ και τα extras προέρχονται από τον κατάλογο. Η κατηγορία Euro βασίζεται σε εκτίμηση.":Object.values(v.input_provenance||{}).includes("user_provided")?"Η ΛΤΠΦ και τα extras προέρχονται από τον κατάλογο. Ορισμένα τεχνικά στοιχεία δηλώθηκαν από τον χρήστη.":"Στοιχεία οχήματος και ΛΤΠΦ από τον κατάλογο.");
    if(!isManual && window.CartelonioPriceSource.isReference(v)) provenanceNote=window.CartelonioPriceSource.note(v)+" "+provenanceNote;
-   const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+   const esc=escapeResultHtml;
    const dateEl=value=>{if(!value)return "—";const [y,m,d]=String(value).split("-");return d&&m&&y?`${d}/${m}/${y}`:esc(value);};
    const technicalLabel=(id,value)=>[...document.getElementById(id).options].find(option=>option.value===String(value))?.textContent.trim()||value||"—";
    const technicalCategory=technicalLabel("category",v.body_type);
@@ -1444,18 +1452,13 @@ async function submitCalculation(snapshot,previewRevisionAtStart,unlock=false){
    const co2Display=Number(v.co2).toLocaleString("el-GR");
    const mileageDisplay=Number(mileageRaw).toLocaleString("el-GR");
    const envFee=Number(r.environmentalFee||0);
-   let vehicleResultCard="";
-   if(!isManual){
-     const identity={brand:v.brand||selection.brand,year:v.year||selection.year,model:v.model||selection.model,editionName:v.edition||selection.edition};
-     const displayEdition=cleanEditionDisplayName(identity.editionName,identity.brand,identity.model);
-     const logo=getBrandLogo(identity.brand)?cartelonioPublicAssetUrl(getBrandLogo(identity.brand)):"";
-     const imageSrc=snapshot.imageSrc;
-     vehicleResultCard=`<article class="result-vehicle-card">
-       <div class="result-vehicle-badge">Επιλογή από κατάλογο</div>
-       <div class="result-vehicle-head">${logo?`<img class="result-vehicle-logo" data-brand-logo="${esc(identity.brand)}" src="${esc(logo)}" alt="">`:""}<div><strong>${esc(identity.brand)} ${esc(identity.model)}</strong><span>${esc(displayEdition||identity.editionName)}${identity.year?` · ${esc(identity.year)}`:""}</span></div></div>
-       <div class="result-vehicle-image-wrap">${imageSrc?`<img src="${esc(imageSrc)}" alt="${esc(identity.brand+' '+identity.model)}">`:""}</div>
-     </article>`;
-   }
+   const identity={
+     brand:v.brand||selection.brand,
+     year:v.year||selection.year,
+     model:v.model||selection.model,
+     editionName:v.edition||selection.edition
+   };
+   const vehicleResultCard=isManual?"":renderResultVehicleCard(identity,snapshot.imageSrc);
    document.getElementById("results").innerHTML=renderCalculationDashboard({r,v,isManual,vehicleResultCard,ltpfLabel,provenanceNote,firstRegistration,importDate,mileageRaw,technicalCategory,technicalEuro,technicalPowertrain,co2Display,mileageDisplay,envFee,eur,pct,esc,dateEl,calculationBreakdown:payload.calculationBreakdown});
    initResultBreakdownTabs();
    savePendingEstimate(null);
