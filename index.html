@@ -99,6 +99,7 @@
 
 <link rel="stylesheet" href="price-source.css?v=20261028-portal-v4">
 <link rel="stylesheet" href="listing-match.css?v=20261127-listing-details-only">
+<link rel="stylesheet" href="/growth-home.css">
 </head>
 <body>
 <header class="site-header">
@@ -129,6 +130,7 @@
   </button>
 <button type="button" class="examples-button" id="openExamplesBtn" aria-haspopup="dialog" aria-controls="examplesDialog" title="Παραδείγματα υπολογισμών"><span class="examples-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 10h2m4 0h2m-8 4h2m4 0h2m-8 4h2m4 0h2"/></svg></span><span>Παραδείγματα</span></button>
 <a class="examples-button examples-page-link" href="./paradeigmata.html"><span class="examples-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 16v-3m4 3V9m4 7v-5"/></svg></span><span>Αναλυτικά παραδείγματα</span></a>
+<a class="examples-button examples-page-link" href="/efkairies/">Ευκαιρίες εισαγωγής</a><a class="examples-button examples-page-link" href="/ektelonismos/">Μάρκες &amp; μοντέλα</a>
 <button class="how-to-use-btn" id="howToUseBtn" type="button" aria-haspopup="dialog" aria-controls="howToUseModal"><span class="how-to-use-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2M12 16h.01"/></svg></span><span>How to use</span></button>
 </nav>
 
@@ -629,6 +631,7 @@
 </footer>
 </aside>
 </div>
+<section class="growth-home"><span class="seo-eyebrow">CARTELONIO PICKS</span><h2>Ευκαιρίες εισαγωγής</h2><div id="deal-grid" class="growth-grid" aria-live="polite"></div><a href="/efkairies/">Όλες οι ευκαιρίες →</a><h2>Εκτελωνισμός ανά μάρκα</h2><div class="growth-brand-links"><a href="/ektelonismos/bmw/">BMW</a><a href="/ektelonismos/mercedes-benz/">Mercedes-Benz</a><a href="/ektelonismos/volkswagen/">Volkswagen</a><a href="/ektelonismos/audi/">Audi</a></div><a href="/ektelonismos/">Όλα τα μοντέλα →</a></section>
 <section class="seo-guide" id="odigos-telous" aria-labelledby="seoGuideTitle">
  <div class="seo-guide-head">
   <span class="seo-eyebrow">ΟΔΗΓΟΣ CARTELONIO</span>
@@ -836,7 +839,7 @@
 </dialog>
 <script src="euro-policy.js?v=20261027-euro-v1"></script>
 <script src="price-source.js?v=20261028-single-popup-v5"></script>
-<script src="script.js?v=20261201-tax-estimate-card"></script>
+<script src="script.js?v=20261203-growth"></script>
 <div id="listingProgress" class="listing-progress" data-phase="reading" hidden>
   <div class="listing-progress-card">
     <h2 class="listing-progress-title">Επικόλληση αγγελίας</h2>
@@ -901,5 +904,5 @@
   window.addEventListener('scroll', dismissOnScroll, { passive: true });
 })();
 </script>
-</body>
+<script src="/growth-deals.js" defer></script></body>
 </html>

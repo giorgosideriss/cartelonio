@@ -1813,6 +1813,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     updateCarSummary();
   });
 
+  // SEO and curated listing entry points; never trigger a paid calculation.
+  const entry = new URLSearchParams(location.search);
+  const requestedBrand = entry.get('brand');
+  const requestedModel = entry.get('model');
+  const norm = v => String(v||'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+  if(requestedBrand){
+    const brand = Array.from(brandSelect.options).find(o=>o.value && (norm(o.value)===norm(requestedBrand) || (norm(requestedBrand)==='mercedesbenz' && norm(o.value)==='mercedes')));
+    if(brand){brandSelect.value=brand.value;setBrandUI(brand.value);brandSelect.dispatchEvent(new Event('change'));const model=document.getElementById('modelSelect');const year=document.getElementById('yearSelect');year.addEventListener('change',()=>{if(!requestedModel)return;const observer=new MutationObserver(()=>{const match=Array.from(model.options).find(o=>o.value&&norm(o.value)===norm(requestedModel));if(match){model.value=match.value;populateVersions();observer.disconnect()}});observer.observe(model,{childList:true});setTimeout(()=>observer.disconnect(),10000)},{once:true});}
+  }
+  const listing=entry.get('listing');
+  if(listing){try{const url=new URL(listing);if(url.protocol==='https:'&&/(^|\.)(mobile\.de|autoscout24\.(de|com|gr|ch|at|it|fr|nl|be|es))$/.test(url.hostname)){document.querySelector('[data-input-mode="listing"]')?.click();document.getElementById('listingUrl').value=url.href;}}catch(_){}}
   // Αρχική σύνοψη
   updateCarSummary();
 });
