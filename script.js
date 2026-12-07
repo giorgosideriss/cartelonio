@@ -3238,14 +3238,14 @@ document.addEventListener("input", (event) => {
   toggle.addEventListener('click', () => setOpen(!opened));
   close.addEventListener('click', () => setOpen(false));
   backdrop.addEventListener('click', () => setOpen(false));
-  nav.querySelectorAll(':scope > button').forEach(button => {
+  nav.querySelectorAll(':scope > button, :scope > a, .menu-social a').forEach(button => {
     button.addEventListener('click', () => { if (opened) setOpen(false, false); });
   });
   document.addEventListener('keydown', event => {
     if (!opened) return;
     if (event.key === 'Escape') { event.preventDefault(); setOpen(false); }
     if (event.key === 'Tab') {
-      const buttons = [close, ...nav.querySelectorAll(':scope > button')];
+      const buttons = [close, ...Array.from(nav.querySelectorAll(':scope > button, :scope > a, .menu-social a')).filter(el => el.getClientRects().length)];
       const first = buttons[0], last = buttons[buttons.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }

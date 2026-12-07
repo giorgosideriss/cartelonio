@@ -123,3 +123,23 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Native header menu: mobile layout, no runtime markup injection. */
+.site-header #headerNavigation .menu-mobile-only,.site-header #headerNavigation .menu-picks-copy small{display:none!important}
+@media(max-width:700px){
+.site-header #headerNavigation{gap:3px!important;padding:16px 14px!important;max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
+.site-header #headerNavigation .mobile-menu-heading{padding-bottom:10px;margin-bottom:2px}
+.site-header #headerNavigation .mobile-menu-section-title{margin:4px 8px 6px;font-size:18px}
+.site-header #headerNavigation > :is(button,a.examples-page-link){display:flex!important;align-items:center;justify-content:flex-start;width:100%;min-height:46px!important;height:auto!important;padding:6px 8px!important;gap:10px!important;border:0!important;border-radius:12px;background:transparent;box-shadow:none;text-decoration:none;color:#17382d;font-size:13px;font-weight:600;flex-shrink:0;text-align:left}
+.site-header #headerNavigation > a.examples-page-link:after{content:'›';margin-left:auto;color:#6b766b;font-size:23px;font-weight:400}
+.site-header #headerNavigation > :is(button,a):active{transform:scale(.98)}
+.site-header #headerNavigation .examples-nav-icon{display:grid!important;place-items:center;width:32px;height:32px;min-width:32px;flex:0 0 32px;border-radius:9px;background:#eaf0e5;color:#17382d}
+.site-header #headerNavigation .examples-nav-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.site-header #headerNavigation .menu-group{display:block!important;border-top:1px solid #dfe5de;margin:5px 8px 0;padding:8px 0 2px;color:#65755e;font-size:10px;font-weight:750;letter-spacing:.09em;text-transform:uppercase}
+.site-header #headerNavigation > a.menu-picks{background:#e7efdf!important}
+.site-header #headerNavigation .menu-picks-copy small{display:block!important;font-size:10px;font-weight:500;color:#58714d;margin-top:2px}
+.site-header #headerNavigation .menu-social{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;border-top:1px solid #dfe5de;margin:5px 8px 0;padding-top:8px}
+.site-header #headerNavigation .menu-social small{flex-basis:100%;text-align:center;color:#65755e;font-size:10px}
+.site-header #headerNavigation .menu-social a{text-decoration:none}
+}
+@media(prefers-reduced-motion:reduce){.site-header #headerNavigation > :is(button,a):active{transform:none}}

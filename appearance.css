@@ -989,3 +989,5 @@ html[data-appearance="dark"] .welcome5-card :is(.welcome5-close,.welcome5-vouche
  color:#edf3ec;
 }
 html[data-appearance="dark"] .welcome5-card .welcome5-later {color:#b2c0ad}
+
+@media(max-width:700px){html[data-appearance="dark"] .site-header #headerNavigation > :is(button,a.examples-page-link){color:var(--theme-text,#edf3ec)!important}html[data-appearance="dark"] .site-header #headerNavigation .examples-nav-icon{background:#283b30!important;color:#dcebd9!important}html[data-appearance="dark"] .site-header #headerNavigation > a.menu-picks{background:#304a35!important}html[data-appearance="dark"] .site-header #headerNavigation .menu-picks-copy small,html[data-appearance="dark"] .site-header #headerNavigation :is(.menu-group,.menu-social small){color:#b4c7ae!important}html[data-appearance="dark"] .site-header #headerNavigation :is(.menu-group,.menu-social){border-color:#405047!important}}

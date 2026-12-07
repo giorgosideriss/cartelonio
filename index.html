@@ -90,8 +90,8 @@
   .cookie-settings-button{position:fixed;z-index:99990;left:14px;bottom:14px;padding:8px 11px;border:1px solid rgba(255,255,255,.13);border-radius:10px;background:rgba(17,22,19,.82);color:rgba(240,245,242,.68);font:inherit;font-size:11px;cursor:pointer}
   @media(max-width:700px){.cookie-consent{bottom:12px;flex-direction:column;align-items:stretch;gap:16px;padding:18px;width:calc(100% - 24px)}.cookie-consent-actions{width:100%}.cookie-choice{flex:1;min-width:0}}
 </style>
-<link href="style.css?v=20261201-tax-estimate-card" rel="stylesheet"/>
-<link href="appearance.css?v=20261125-welcome5-fix" rel="stylesheet"/>
+<link href="style.css?v=20261207-menu-direct" rel="stylesheet"/>
+<link href="appearance.css?v=20261207-menu-direct" rel="stylesheet"/>
 <link rel="stylesheet" href="calculation-tools.css?v=20261021-floating-help-3"/>
 <!-- Google AdSense -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7665228750734230"
@@ -99,7 +99,7 @@
 
 <link rel="stylesheet" href="price-source.css?v=20261028-portal-v4">
 <link rel="stylesheet" href="listing-match.css?v=20261127-listing-details-only">
-<link rel="stylesheet" href="/growth-home.css">
+<link rel="stylesheet" href="/growth-home.css?v=20261207-clean">
 </head>
 <body>
 <header class="site-header">
@@ -128,10 +128,16 @@
     </span>
     <span id="tokenBadgeText">Tokens (—)</span><span class="mobile-token-label">Tokens</span><span id="mobileTokenBalance" class="mobile-token-balance">—</span>
   </button>
+<a class="examples-button examples-page-link menu-mobile-only" href="/"><span class="examples-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 10h2m4 0h2m-8 4h2m4 0h2m-8 4h2m4 0h2"/></svg></span><span>Υπολογιστής</span></a>
+<div class="menu-group menu-mobile-only">Ανακάλυψε</div>
+<a class="examples-button examples-page-link menu-picks" href="/efkairies/"><span class="examples-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 7 7 4-4 7 7m-6 0h6v-6"/></svg></span><span class="menu-picks-copy">Ευκαιρίες εισαγωγής<small>Cartelonio Picks</small></span></a>
+<a class="examples-button examples-page-link " href="/ektelonismos/"><span class="examples-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 11 2-5h10l2 5M5 17v2m14-2v2"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M7 14h1m8 0h1"/></svg></span><span>Μάρκες &amp; μοντέλα</span></a>
 <button type="button" class="examples-button" id="openExamplesBtn" aria-haspopup="dialog" aria-controls="examplesDialog" title="Παραδείγματα υπολογισμών"><span class="examples-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 10h2m4 0h2m-8 4h2m4 0h2m-8 4h2m4 0h2"/></svg></span><span>Παραδείγματα</span></button>
 <a class="examples-button examples-page-link" href="./paradeigmata.html"><span class="examples-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 16v-3m4 3V9m4 7v-5"/></svg></span><span>Αναλυτικά παραδείγματα</span></a>
-<a class="examples-button examples-page-link" href="/efkairies/">Ευκαιρίες εισαγωγής</a><a class="examples-button examples-page-link" href="/ektelonismos/">Μάρκες &amp; μοντέλα</a>
-<button class="how-to-use-btn" id="howToUseBtn" type="button" aria-haspopup="dialog" aria-controls="howToUseModal"><span class="how-to-use-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2M12 16h.01"/></svg></span><span>How to use</span></button>
+<div class="menu-group menu-mobile-only">Υποστήριξη</div>
+<button class="how-to-use-btn" id="howToUseBtn" type="button" aria-haspopup="dialog" aria-controls="howToUseModal"><span class="how-to-use-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2M12 16h.01"/></svg></span><span>Οδηγίες χρήσης</span></button>
+<a class="examples-button examples-page-link menu-mobile-only" href="mailto:cartelonio@yahoo.com"><span class="examples-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg></span><span>Επικοινωνία</span></a>
+<div class="menu-social menu-mobile-only"><a href="https://www.instagram.com/cartelonio.gr/" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><span class="examples-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span></a><a href="https://www.tiktok.com/@cartelonio.gr" aria-label="TikTok" target="_blank" rel="noopener noreferrer"><span class="examples-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v12a4 4 0 1 1-4-4m4-8c0 4 3 6 6 6"/></svg></span></a><small>Cartelonio © 2026</small></div>
 </nav>
 
 
@@ -839,7 +845,7 @@
 </dialog>
 <script src="euro-policy.js?v=20261027-euro-v1"></script>
 <script src="price-source.js?v=20261028-single-popup-v5"></script>
-<script src="script.js?v=20261203-growth"></script>
+<script src="script.js?v=20261207-menu-direct"></script>
 <div id="listingProgress" class="listing-progress" data-phase="reading" hidden>
   <div class="listing-progress-card">
     <h2 class="listing-progress-title">Επικόλληση αγγελίας</h2>
@@ -904,5 +910,5 @@
   window.addEventListener('scroll', dismissOnScroll, { passive: true });
 })();
 </script>
-<script src="/growth-deals.js" defer></script></body>
+<script src="/growth-deals.js?v=20261207-clean" defer></script></body>
 </html>
