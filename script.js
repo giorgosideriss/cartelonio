@@ -3557,3 +3557,54 @@ function updateCatalogueCo2Note(){
 }
 document.addEventListener('input',event=>{if(event.target?.id==='co2'){cartelonioCo2Override=true;updateCatalogueCo2Note();}});
 document.addEventListener('change',event=>{if(event.target?.id==='co2'){cartelonioCo2Override=true;updateCatalogueCo2Note();}if(['firstRegDay','firstRegMonth','firstRegYear','firstRegManualDate'].includes(event.target?.id))updateCatalogueCo2Note();});
+
+/* Calculator progressive disclosure */
+
+(()=>{
+ function init(){
+  const form=document.getElementById('calcForm'), stage=form?.closest('.vehicle-configurator-v2');
+  const result=document.getElementById('resultCard'), output=document.getElementById('results');
+  const preview=document.getElementById('vehiclePreviewCard')?.closest('.hero-wrap');
+  const registration=form?.querySelector('.registration-strip'), upper=form?.querySelector('.config-upper');
+  const image=document.getElementById('carImage');
+  if(!stage||!result||!output||!preview||!registration||!upper||!image)return;
+  const value=id=>document.getElementById(id)?.value||'';
+  const workspace=result.closest('.workspace-results-only')||result;
+  const footer=workspace.querySelector('footer.legal');
+  const main=stage.closest('main');
+  if(footer&&main)main.append(footer);
+  let previousKey, resultBaseline=output.innerHTML, resultVisible=false;
+  function show(node,visible){
+   const wasHidden=node.classList.contains('cart-progress-hidden');
+   node.classList.toggle('cart-progress-hidden',!visible);
+   if(visible&&wasHidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches)node.animate?.([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:250,easing:'ease-out'});
+  }
+  function sync(){
+   const mode=stage.dataset.inputMode||'catalog';
+   const ids=['brandSelect','yearSelect','modelSelect','versionSelect','colorSelect'];
+   const values=ids.map(value), key=JSON.stringify([mode,...values]);
+   const modelSelected=values.slice(0,3).every(Boolean);
+   const selected=modelSelected&&Boolean(values[3])&&(document.getElementById('colorSelect')?.disabled||Boolean(values[4]));
+   const ready=mode==='manual'||(mode==='catalog'&&selected);
+   const photo=mode==='catalog'&&modelSelected&&image.hasAttribute('src')&&image.complete&&image.naturalWidth>0&&!image.classList.contains('image-unavailable');
+   if(previousKey!==undefined&&key!==previousKey){resultVisible=false;}
+   previousKey=key;
+   if(output.innerHTML!==resultBaseline){resultBaseline=output.innerHTML;resultVisible=Boolean(output.querySelector('.result-dashboard,.tax-estimate-card,.calculation-error-message')); }
+   show(preview,photo);upper.classList.toggle('cart-progress-no-preview',!photo);
+   show(registration,ready);show(workspace,ready&&resultVisible);
+  }
+  const observer=new MutationObserver(sync);
+  observer.observe(stage,{attributes:true,attributeFilter:['data-input-mode']});
+  observer.observe(image,{attributes:true,attributeFilter:['src','class']});
+  observer.observe(output,{childList:true,subtree:true,characterData:true});
+  for(const id of ['brandSelect','yearSelect','modelSelect','versionSelect','colorSelect']){const select=document.getElementById(id);if(select)observer.observe(select,{childList:true,subtree:true});}
+  form.addEventListener('change',()=>queueMicrotask(sync));
+  form.addEventListener('click',()=>queueMicrotask(sync));
+  image.addEventListener('load',sync);image.addEventListener('error',sync);
+  form.addEventListener('reset',()=>{resultVisible=false;setTimeout(()=>{resultBaseline=output.innerHTML;sync()},0)});
+  // Programmatic catalogue selections (listing import, random selection, history) may not dispatch change.
+  setInterval(sync,200);
+  sync();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();

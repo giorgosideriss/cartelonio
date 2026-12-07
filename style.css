@@ -143,3 +143,11 @@
 .site-header #headerNavigation .menu-social a{text-decoration:none}
 }
 @media(prefers-reduced-motion:reduce){.site-header #headerNavigation > :is(button,a):active{transform:none}}
+
+/* Calculator progressive disclosure */
+
+html body .cart-progress-hidden{display:none!important}
+html body .vehicle-configurator-v2 #calcForm .config-upper.cart-progress-no-preview{grid-template-columns:minmax(0,1fr)!important;min-height:0!important}
+html body .vehicle-configurator-v2 #calcForm .config-upper.cart-progress-no-preview .vehicle-config-panel{grid-column:1/-1!important;min-height:0!important}
+html body .vehicle-stage.vehicle-configurator-v2{min-height:0!important}
+
