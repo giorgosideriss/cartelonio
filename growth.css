@@ -71,3 +71,15 @@ html[data-appearance=dark] .deals-v4{--bg:#171b18;--card:#222823;--surface:#293b
 .deals-v4 .deal-flag{display:inline-block;width:17px;height:12px;border-radius:2px;flex:none;vertical-align:-1px;margin-right:4px;position:relative;overflow:hidden}.deals-v4 .deal-flag.de{background:linear-gradient(#161616 33.33%,#d00 33.33% 66.66%,#ffce00 66.66%)}.deals-v4 .deal-flag.gr{background:repeating-linear-gradient(#1765ae 0 11.11%,white 11.11% 22.22%)}.deals-v4 .deal-flag.gr:before{content:'';position:absolute;left:0;top:0;width:56%;height:56%;background:linear-gradient(90deg,transparent 40%,white 40% 60%,transparent 60%),linear-gradient(transparent 40%,white 40% 60%,transparent 60%),#1765ae}
 .deals-v4 .deal-gallery{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.deals-v4 .deal-gallery img{position:static;flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;object-fit:cover}.deals-v4 .deal-share,.deals-v4 .deal-gallery-arrow{position:absolute;border:0;background:var(--card);color:var(--ink);border-radius:50%;width:36px;height:36px;display:grid;place-items:center;cursor:pointer}.deals-v4 .deal-share{left:10px;top:10px}.deals-v4 .deal-gallery-arrow{top:50%;transform:translateY(-50%);font-size:23px}.deals-v4 .deal-gallery-arrow.prev{left:8px}.deals-v4 .deal-gallery-arrow.next{right:8px}.deals-v4 .deal-counter,.deals-v4 .deal-share-msg{position:absolute;bottom:9px;background:#15251fbb;color:white;border-radius:20px;padding:4px 9px;font-size:11px}.deals-v4 .deal-v4-card{scroll-margin-top:110px}.deals-v4 #deal-chips{mask-image:linear-gradient(to right,black 0 94%,transparent)}
 @media(max-width:700px){.deals-v4 .deals-intro{padding:16px 0 10px}.deals-v4 .growth-nav-inner{padding:6px 0;gap:3px}.deals-v4 .growth-nav-links a{padding:6px;font-size:11px}.deals-v4 .deal-body{padding-top:10px}.deals-v4 .deal-specs{margin:9px 0;gap:7px 10px}.deals-v4 .deal-gallery-arrow{width:30px;height:30px}}
+
+/* Deals V6: compact mobile navigation and gallery controls */
+.deals-v4 .deal-gallery-arrow{box-sizing:border-box;padding:0!important;margin:0;display:flex;align-items:center;justify-content:center;line-height:1!important;font-family:Arial,sans-serif;font-weight:400;min-width:0;min-height:0}
+@media(max-width:700px){
+ .deals-v4 .deal-gallery-arrow{display:none!important}
+ .deals-v4 .growth-nav-inner{min-height:0;padding:4px 0;gap:2px 8px}
+ .deals-v4 .growth-nav .wordmark img{width:122px;height:auto}
+ .deals-v4 #growth-theme{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;font-size:17px}
+ .deals-v4 .growth-nav-links{gap:4px;margin:0;padding:0}
+ .deals-v4 .growth-nav-links a{padding:5px 7px;line-height:1.35}
+ .deals-v4 .deal-v4-card{scroll-margin-top:86px}
+}
