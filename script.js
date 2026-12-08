@@ -3577,6 +3577,8 @@ document.addEventListener('change',event=>{if(event.target?.id==='co2'){cartelon
   function show(node,visible){
    const wasHidden=node.classList.contains('cart-progress-hidden');
    node.classList.toggle('cart-progress-hidden',!visible);
+   if(visible){if(node.style.getPropertyValue('display')==='none')node.style.removeProperty('display');}
+   else if(node.style.getPropertyValue('display')!=='none'||node.style.getPropertyPriority('display')!=='important')node.style.setProperty('display','none','important');
    if(visible&&wasHidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches)node.animate?.([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:250,easing:'ease-out'});
   }
   function sync(){

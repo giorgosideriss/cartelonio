@@ -151,3 +151,7 @@ html body .vehicle-configurator-v2 #calcForm .config-upper.cart-progress-no-prev
 html body .vehicle-configurator-v2 #calcForm .config-upper.cart-progress-no-preview .vehicle-config-panel{grid-column:1/-1!important;min-height:0!important}
 html body .vehicle-stage.vehicle-configurator-v2{min-height:0!important}
 
+
+/* Hide the complete preview, overriding responsive and appearance rules. */
+html[data-appearance] body .vehicle-configurator-v2 #calcForm .config-upper .integrated-hero-wrap.cart-progress-hidden,
+html body .vehicle-configurator-v2 #calcForm .config-upper .integrated-hero-wrap.cart-progress-hidden{display:none!important}

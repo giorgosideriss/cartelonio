@@ -90,8 +90,8 @@
   .cookie-settings-button{position:fixed;z-index:99990;left:14px;bottom:14px;padding:8px 11px;border:1px solid rgba(255,255,255,.13);border-radius:10px;background:rgba(17,22,19,.82);color:rgba(240,245,242,.68);font:inherit;font-size:11px;cursor:pointer}
   @media(max-width:700px){.cookie-consent{bottom:12px;flex-direction:column;align-items:stretch;gap:16px;padding:18px;width:calc(100% - 24px)}.cookie-consent-actions{width:100%}.cookie-choice{flex:1;min-width:0}}
 </style>
-<link href="style.css?v=20261207-progress-fix" rel="stylesheet"/>
-<link href="appearance.css?v=20261207-progress-fix" rel="stylesheet"/>
+<link href="style.css?v=20261208-preview-fix" rel="stylesheet"/>
+<link href="appearance.css?v=20261208-preview-fix" rel="stylesheet"/>
 <link rel="stylesheet" href="calculation-tools.css?v=20261021-floating-help-3"/>
 <!-- Google AdSense -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7665228750734230"
@@ -99,7 +99,7 @@
 
 <link rel="stylesheet" href="price-source.css?v=20261028-portal-v4">
 <link rel="stylesheet" href="listing-match.css?v=20261127-listing-details-only">
-<link rel="stylesheet" href="/growth-home.css?v=20261207-progress-fix">
+<link rel="stylesheet" href="/growth-home.css?v=20261208-preview-fix">
 </head>
 <body>
 <header class="site-header">
@@ -370,7 +370,7 @@
   <p id="listingEmpty">Οι πιθανές εκδόσεις και η προεπισκόπησή τους θα εμφανιστούν εδώ.</p>
   <div id="listingResults" tabindex="-1"></div>
 </section>
-<div class="hero-wrap integrated-hero-wrap catalog-only-block cart-progress-hidden">
+<div class="hero-wrap integrated-hero-wrap catalog-only-block cart-progress-hidden" style="display:none!important">
 <div class="vehicle-summary-card vehicle-preview-v3" id="vehiclePreviewCard">
   <div class="vehicle-summary-visual">
     <div class="vehicle-summary-glow" aria-hidden="true"></div>
@@ -846,7 +846,7 @@
 </dialog>
 <script src="euro-policy.js?v=20261027-euro-v1"></script>
 <script src="price-source.js?v=20261028-single-popup-v5"></script>
-<script src="script.js?v=20261207-progress-fix"></script>
+<script src="script.js?v=20261208-preview-fix"></script>
 <div id="listingProgress" class="listing-progress" data-phase="reading" hidden>
   <div class="listing-progress-card">
     <h2 class="listing-progress-title">Επικόλληση αγγελίας</h2>
@@ -911,5 +911,5 @@
   window.addEventListener('scroll', dismissOnScroll, { passive: true });
 })();
 </script>
-<script src="/growth-deals.js?v=20261207-progress-fix" defer></script></body>
+<script src="/growth-deals.js?v=20261208-preview-fix" defer></script></body>
 </html>
