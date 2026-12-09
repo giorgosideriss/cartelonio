@@ -1403,6 +1403,7 @@ async function submitCalculation(snapshot,previewRevisionAtStart,unlock=false){
  const button=document.getElementById("calcBtn");
  if(button.disabled || userId!==cartelonioSession?.user?.id)return;
  button.disabled=true;
+ portalTrack("start");
  try{
    const response=await fetch(`${CARTELONIO_API_BASE}/calculate`,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${cartelonioSession.access_token}`,"Idempotency-Key":requestId},body:JSON.stringify(requestBody)});
    const payload=await response.json();
@@ -1418,6 +1419,7 @@ async function submitCalculation(snapshot,previewRevisionAtStart,unlock=false){
      setRegistrationTaxMiniResult(null);
      savePendingEstimate(zero?null:{snapshot,estimate:{min,max}});
      renderTaxEstimate(snapshot,{min,max});
+     portalTrack("complete");
      return;
    }
    const r=payload.result,v=payload.vehicle;
@@ -1461,6 +1463,7 @@ async function submitCalculation(snapshot,previewRevisionAtStart,unlock=false){
    const vehicleResultCard=isManual?"":renderResultVehicleCard(identity,snapshot.imageSrc);
    document.getElementById("results").innerHTML=renderCalculationDashboard({r,v,isManual,vehicleResultCard,ltpfLabel,provenanceNote,firstRegistration,importDate,mileageRaw,technicalCategory,technicalEuro,technicalPowertrain,co2Display,mileageDisplay,envFee,eur,pct,esc,dateEl,calculationBreakdown:payload.calculationBreakdown});
    initResultBreakdownTabs();
+   portalTrack("complete");
    savePendingEstimate(null);
    revealCalculatedVehicleResult();
  }catch(error){
@@ -2413,6 +2416,7 @@ async function startTokenCheckout(packageId) {
     const checkoutUrl = data?.checkoutUrl;
     if (!checkoutUrl || !/^https:\/\//i.test(checkoutUrl)) throw new Error("checkout_url_missing");
     setTokenPurchaseNotice("Μεταφορά στο ασφαλές Stripe Checkout…", "success");
+    await Promise.race([portalTrack("checkout"),new Promise(r=>setTimeout(r,500))]);
     window.location.assign(checkoutUrl);
   } catch (error) {
     console.error("Token checkout failed:", error);
@@ -3610,3 +3614,6 @@ document.addEventListener('change',event=>{if(event.target?.id==='co2'){cartelon
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+async function portalTrack(event){try{if(localStorage.getItem('cartelonioAnalyticsConsent')!=='granted')return;let visitor=localStorage.getItem('cartelonio:analytics:visitor');if(!visitor){visitor=crypto.randomUUID();localStorage.setItem('cartelonio:analytics:visitor',visitor)}const ref=(new URLSearchParams(location.search).get('utm_source')||document.referrer).toLowerCase();const source=['google','instagram','tiktok','facebook'].find(x=>ref.includes(x))||(ref?'other':'direct');await cartelonioDb.rpc('portal_track',{eid:crypto.randomUUID(),visitor_id:visitor,event_name:event,device_name:matchMedia('(max-width: 820px)').matches?'mobile':'desktop',source_name:source});}catch(_){} }
+(function(){let last='';function visit(){try{if(localStorage.getItem('cartelonioAnalyticsConsent')!=='granted')return;const key=(cartelonioSession?.user?.id||'guest')+':'+new Date().toISOString().slice(0,10);if(key===last)return;last=key;portalTrack('visit')}catch(_){}}setInterval(visit,5000);document.getElementById('cookieAccept')?.addEventListener('click',()=>setTimeout(visit,0));document.getElementById('cookieReject')?.addEventListener('click',()=>{last='';localStorage.removeItem('cartelonio:analytics:visitor')});})();
